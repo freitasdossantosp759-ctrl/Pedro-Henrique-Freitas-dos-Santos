@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Painel — Gerente</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-dark">
+  <header class="topbar">
+    <h2 id="greeting">Olá — Gerente</h2>
+    <div>
+      <a href="index.html" class="btn-ghost" id="logoutBtn">Sair</a>
+    </div>
+  </header>
+
+  <main class="container grid-3">
+    <section class="card-stat">
+      <h4>Total de Atendentes</h4>
+      <p class="big" id="totalAtt">--</p>
+    </section>
+
+    <section class="card-stat">
+      <h4>Total de Mensagens</h4>
+      <p class="big" id="totalMsg">--</p>
+    </section>
+
+    <section class="panel">
+      <h3>Monitoramento rápido</h3>
+      <div id="recent">Carregando...</div>
+    </section>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    const currentUserRaw = sessionStorage.getItem('omni_user');
+    if (!currentUserRaw) { window.location.href = 'index.html'; }
+    const currentUser = JSON.parse(currentUserRaw);
+    if (currentUser.role !== 'manager') { window.location.href = 'index.html'; }
+    document.getElementById('greeting').textContent = `Olá, ${currentUser.name} — Gerente`;
+    document.getElementById('logoutBtn').addEventListener('click', ()=> sessionStorage.removeItem('omni_user'));
+
+    function renderStats() {
+      const msgs = getAllMessages();
+      document.getElementById('totalMsg').textContent = msgs.length;
+      // no protótipo: contagem fixa de atendentes (poderia vir do backend)
+      document.getElementById('totalAtt').textContent = 3;
+      const recentEl = document.getElementById('recent');
+      recentEl.innerHTML = '';
+      msgs.slice().reverse().slice(0,8).forEach(m=>{
+        const p = document.createElement('div');
+        p.style.marginBottom = '8px';
+        p.textContent = `${m.created_at || ''} — ${m.user_email || 'anon'}: ${m.content}`;
+        recentEl.appendChild(p);
+      });
+    }
+
+    renderStats();
+    setInterval(renderStats, 2500);
+  </script>
+</body>
+</html>

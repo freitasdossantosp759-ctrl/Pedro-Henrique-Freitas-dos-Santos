@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Omnichannel Clinic — Login</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-dark">
+  <main class="center-card">
+    <div class="card">
+      <h1>Omnichannel Clinic</h1>
+      <p class="muted">Faça login com um dos perfis de teste</p>
+
+      <form id="loginForm" class="form">
+        <label>Email
+          <input type="email" id="email" placeholder="ex: gerente@exemplo.com" required>
+        </label>
+
+        <label>Senha
+          <input type="password" id="password" placeholder="senha" required>
+        </label>
+
+        <label>Entrar como
+          <select id="role">
+            <option value="patient">Paciente</option>
+            <option value="attendant">Atendente</option>
+            <option value="manager">Gerente</option>
+          </select>
+        </label>
+
+        <button type="submit" class="btn">Entrar</button>
+      </form>
+
+      <div class="muted small">
+        Usuários de teste (qualquer email):<br>
+        paciente / paciente123 → Paciente<br>
+        atendente / atendente123 → Atendente<br>
+        gerente / gerente123 → Gerente
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    // Simples "login" front-end: salva usuário em sessionStorage e redireciona
+    document.getElementById('loginForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const role = document.getElementById('role').value;
+
+      // credenciais de exemplo (só para front-end demo)
+      const ok =
+        (role === 'patient' && password === 'paciente123') ||
+        (role === 'attendant' && password === 'atendente123') ||
+        (role === 'manager' && password === 'gerente123');
+
+      if (!ok) {
+        alert('Credenciais inválidas (use as senhas de exemplo).');
+        return;
+      }
+
+      const user = { email, role, name: role === 'patient' ? 'Paciente' : role === 'attendant' ? 'Atendente' : 'Gerente' };
+      sessionStorage.setItem('omni_user', JSON.stringify(user));
+
+      if (role === 'patient') window.location.href = 'patient.html';
+      else if (role === 'attendant') window.location.href = 'attendant.html';
+      else window.location.href = 'manager.html';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Painel — Paciente</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-dark">
+  <header class="topbar">
+    <h2 id="greeting">Olá — Paciente</h2>
+    <div>
+      <a href="index.html" class="btn-ghost" id="logoutBtn">Sair</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h3>Conversas</h3>
+      <div id="messages" class="messages"></div>
+
+      <form id="sendForm" class="sendForm">
+        <input type="hidden" id="channel" value="whatsapp">
+        <input type="text" id="content" placeholder="Escreva sua mensagem..." required>
+        <button type="submit" class="btn">Enviar</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    // Protege página: se usuário não logado, volta ao login
+    const currentUserRaw = sessionStorage.getItem('omni_user');
+    if (!currentUserRaw) { window.location.href = 'index.html'; }
+    const currentUser = JSON.parse(currentUserRaw);
+    if (currentUser.role !== 'patient') { window.location.href = 'index.html'; }
+    document.getElementById('greeting').textContent = `Olá, ${currentUser.name} — Paciente`;
+
+    // enviar mensagem (direção 'in' do paciente para clínica)
+    document.getElementById('sendForm').addEventListener('submit', async function(e){
+      e.preventDefault();
+      const content = document.getElementById('content').value.trim();
+      if (!content) return;
+      addMessage({ user_email: currentUser.email, channel: 'whatsapp', content, direction: 'in' });
+      document.getElementById('content').value = '';
+      renderMessages();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', ()=> sessionStorage.removeItem('omni_user'));
+    renderMessages();
+  </script>
+</body>
+</html>

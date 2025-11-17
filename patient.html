@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Painel — Atendente</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-dark">
+  <header class="topbar">
+    <h2 id="greeting">Olá — Atendente</h2>
+    <div>
+      <a href="index.html" class="btn-ghost" id="logoutBtn">Sair</a>
+    </div>
+  </header>
+
+  <main class="container grid">
+    <section class="panel small">
+      <h3>Fila de atendimentos</h3>
+      <div id="queue"></div>
+    </section>
+
+    <section class="panel">
+      <h3>Conversa selecionada</h3>
+      <div id="messages" class="messages"></div>
+      <form id="replyForm" class="sendForm">
+        <input type="text" id="replyContent" placeholder="Responder..." required>
+        <button type="submit" class="btn">Enviar</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    const currentUserRaw = sessionStorage.getItem('omni_user');
+    if (!currentUserRaw) { window.location.href = 'index.html'; }
+    const currentUser = JSON.parse(currentUserRaw);
+    if (currentUser.role !== 'attendant') { window.location.href = 'index.html'; }
+    document.getElementById('greeting').textContent = `Olá, ${currentUser.name} — Atendente`;
+
+    // Renderizar fila de mensagens agrupadas por usuário (simples)
+    function renderQueue() {
+      const msgs = getAllMessages();
+      // pega só mensagens 'in' e agrupa por user_email
+      const ins = msgs.filter(m => m.direction === 'in');
+      const grouped = {};
+      ins.forEach(m => grouped[m.user_email || 'anon'] = grouped[m.user_email || 'anon'] || []);
+      Object.keys(grouped).forEach(k => grouped[k] = ins.filter(x=>x.user_email===k));
+      const queueEl = document.getElementById('queue');
+      queueEl.innerHTML = '';
+      const keys = Object.keys(grouped);
+      if (keys.length === 0) queueEl.textContent = 'Sem mensagens novas';
+      keys.forEach(k => {
+        const div = document.createElement('div');
+        div.className = 'queue-item';
+        div.textContent = `${k} · ${grouped[k].length} mensagens`;
+        div.style.padding = '8px';
+        div.style.borderRadius = '8px';
+        div.style.cursor = 'pointer';
+        div.style.marginBottom = '8px';
+        div.onclick = () => { selectConversation(k); };
+        queueEl.appendChild(div);
+      });
+    }
+
+    // Conversa selecionada
+    let selectedUser = null;
+    function selectConversation(user_email) {
+      selectedUser = user_email;
+      renderMessages();
+    }
+
+    // reply: atendente envia 'out' para paciente selecionado
+    document.getElementById('replyForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const text = document.getElementById('replyContent').value.trim();
+      if (!text) return;
+      if (!selectedUser) { alert('Selecione uma conversa na fila.'); return; }
+      addMessage({ user_email: selectedUser, channel: 'whatsapp', content: text, direction: 'out' });
+      document.getElementById('replyContent').value = '';
+      renderMessages();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', ()=> sessionStorage.removeItem('omni_user'));
+
+    // atualizações periódicas
+    renderQueue();
+    renderMessages();
+    setInterval(()=>{ renderQueue(); renderMessages(); }, 2000);
+  </script>
+</body>
+</html>

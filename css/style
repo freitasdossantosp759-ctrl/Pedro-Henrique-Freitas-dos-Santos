@@ -1,0 +1,42 @@
+/* Estilo escuro com roxo suave, responsivo e limpo */
+:root{
+  --bg:#0b0b0f;
+  --card:#0f0f14;
+  --accent:#6b21a8; /* roxo */
+  --accent-2:#9b5de5;
+  --muted:#9aa0a6;
+  --glass: rgba(255,255,255,0.03);
+}
+*{box-sizing:border-box;font-family:Inter,Arial,Helvetica,sans-serif}
+body.bg-dark{background:linear-gradient(180deg,#050507 0%, #0b0b0f 100%);color:#e6e6ea;margin:0;min-height:100vh}
+.center-card{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.card{background:var(--card);padding:28px;border-radius:12px;min-width:320px;max-width:420px;box-shadow:0 6px 30px rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.03)}
+.card h1{margin:0 0 10px;color:var(--accent-2)}
+label{display:block;margin:10px 0;font-size:14px;color:var(--muted)}
+input[type=email],input[type=password],input[type=text]{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+.btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));border:none;padding:10px 14px;border-radius:10px;color:white;font-weight:600;cursor:pointer;margin-top:10px}
+.btn-ghost{color:var(--muted);text-decoration:none;border:1px solid rgba(255,255,255,0.03);padding:8px 10px;border-radius:8px}
+.muted{color:var(--muted);font-size:13px;margin-top:8px}
+.alert{background:#3a162e;padding:8px;border-radius:8px;color:#ffdede;margin-bottom:10px}
+
+/* Layouts */
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid rgba(255,255,255,0.02)}
+.container{padding:20px;max-width:1100px;margin:20px auto}
+.panel{background:var(--card);padding:16px;border-radius:12px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.small{max-height:520px;overflow:auto}
+.messages{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));height:360px;border-radius:8px;padding:12px;overflow:auto;margin-bottom:10px}
+.messages .msg{padding:8px 10px;border-radius:8px;margin-bottom:8px;max-width:75%}
+.messages .in{background:rgba(255,255,255,0.04);align-self:flex-start}
+.messages .out{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;align-self:flex-end}
+form#sendForm{display:flex;gap:8px}
+form#sendForm input[type=text]{flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent}
+.card-stat{background:var(--glass);padding:16px;border-radius:12px;text-align:center}
+.card-stat .big{font-size:28px;margin:6px 0;color:var(--accent-2)}
+/* small responsiveness */
+@media (max-width:800px){
+  .grid{grid-template-columns:1fr}
+  .grid-3{grid-template-columns:1fr}
+  .center-card{padding:40px 16px}
+}
